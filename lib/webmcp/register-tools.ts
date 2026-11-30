@@ -732,6 +732,7 @@ export function useWebMcpRegistration(api: WorkspaceApi, ready = true) {
 
   useEffect(() => {
     if (!ready) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Reset the registration status when the workspace is unavailable.
       setStatus('checking');
       setError(null);
       return;

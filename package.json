@@ -15,7 +15,7 @@
     "verify": "pnpm typecheck && pnpm test && pnpm lint && pnpm build && pnpm verify:worker-types && pnpm verify:worker-output",
     "verify:worker-types": "wrangler types worker-configuration.d.ts --config dist/server/wrangler.json --include-env=false --include-main-module=false --check",
     "verify:worker-output": "node scripts/verify-worker-output.mjs",
-    "lint": "oxlint -A react/react-compiler app components lib types tests e2e",
+    "lint": "oxlint app components lib types tests e2e",
     "format": "oxfmt",
     "test:e2e": "playwright test",
     "test:webmcp": "playwright test --config playwright.webmcp.config.ts",

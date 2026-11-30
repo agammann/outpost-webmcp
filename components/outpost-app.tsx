@@ -208,6 +208,7 @@ export function OutpostApp() {
   const savedSprintCapacity = workspace.sprint?.capacityDays ?? 5;
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Keep the editable capacity in sync with the saved sprint.
     setSprintCapacity(savedSprintCapacity);
   }, [savedSprintCapacity]);
 
@@ -235,6 +236,7 @@ export function OutpostApp() {
     try {
       const store = new WorkspaceStore(localStorage);
       storeRef.current = store;
+      // oxlint-disable-next-line react/set-state-in-effect -- Read browser storage after hydration.
       syncState(store.load());
       readyRef.current = true;
       setHydrated(true);
@@ -363,6 +365,7 @@ export function OutpostApp() {
     [commit, syncState],
   );
 
+  // oxlint-disable-next-line react/refs -- The proxy calls workspace methods from UI events.
   const ui = new Proxy(api, {
     get(target, key: keyof WorkspaceApi) {
       const fn = target[key];
@@ -380,6 +383,7 @@ export function OutpostApp() {
   }) as WorkspaceApi;
   const agentApi = useMemo(
     () =>
+      // oxlint-disable-next-line react/refs -- The proxy calls workspace methods when a tool runs.
       new Proxy(api, {
         get(target, key: keyof WorkspaceApi) {
           const fn = target[key];
