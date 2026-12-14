@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Fix horizontal scrolling in sprint results on narrow screens. Check that sprint rows fit at 320, 390 and 1280 pixels.
+
 ## 1.1.6
 
 - Explain why findings are in or out of a suggested sprint, including priority, capacity, locks and manual exclusions. Cover removal and narrow screens in the workspace test.
