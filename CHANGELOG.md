@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- Explain why findings are in or out of a suggested sprint, including priority, capacity, locks and manual exclusions. Cover removal and narrow screens in the workspace test.
+
 ## 1.1.5
 
 - Disable framework ISR for the entry document and apply private mandatory revalidation to its HTML and RSC variants. Shared caches must not retain documents that reference replaceable build assets; browser HTTP storage may retain generic HTML but must revalidate it.
