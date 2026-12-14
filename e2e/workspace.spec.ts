@@ -372,6 +372,11 @@ test('first run explains sprint choices', async ({ page }) => {
   await expect(choices).toContainText(
     /Out · .+(remaining|ineligible|locked|excluded)/,
   );
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+  }
   await page
     .getByRole('button', { name: /^Remove / })
     .first()

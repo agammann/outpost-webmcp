@@ -1984,6 +1984,11 @@ body {
   .tc-sprint-stats {
     grid-template-columns: 1fr 1fr;
   }
+  .tc-sprint-list article {
+    grid-template-columns: 32px 3px minmax(0, 1fr) auto 30px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
   .tc-sprint-control {
     align-items: stretch;
     flex-wrap: wrap;
