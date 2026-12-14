@@ -359,3 +359,25 @@ test('manual editing and explicit sprint scope respect capacity and support undo
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.getByText('2 / 5 days', { exact: true })).toBeVisible();
 });
+
+test('first run explains sprint choices', async ({ page }) => {
+  await open(page);
+  await example(page);
+  await navigate(page, 'Remediation Sprint');
+  await page
+    .getByRole('button', { name: 'Create suggested sprint' })
+    .press('Enter');
+  const choices = page.getByLabel('Sprint choices');
+  await expect(choices).toContainText(/In · .+priority points/);
+  await expect(choices).toContainText(
+    /Out · .+(remaining|ineligible|locked|excluded)/,
+  );
+  await page
+    .getByRole('button', { name: /^Remove / })
+    .first()
+    .click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(choices).toContainText('Out ·');
+  expect(await choices.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await expect(page.getByText('Human exclusions preserved')).toBeVisible();
+});

@@ -1434,6 +1434,11 @@ body {
   background: rgba(250, 204, 21, 0.035);
   font-size: 9px;
 }
+.tc-choices {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
 .tc-exclusions > svg {
   width: 14px;
   color: #fcd34d;

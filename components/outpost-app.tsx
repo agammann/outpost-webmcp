@@ -758,6 +758,16 @@ export function OutpostApp() {
         .map((id) => workspace.findings.find((finding) => finding.id === id))
         .filter(Boolean) as Finding[])
     : [];
+  const firstIn = sprintFindings[0];
+  const firstOut =
+    sprint &&
+    workspace.findings.find(
+      (finding) => !sprint.findingIds.includes(finding.id),
+    );
+  const remaining = sprint
+    ? sprint.capacityDays - totalEffort(workspace.findings, sprint.findingIds)
+    : 0;
+
   const sprintView = (
     <>
       <section className="tc-page-heading">
@@ -883,6 +893,44 @@ export function OutpostApp() {
               <RotateCcw />
               Rebalance
             </Button>
+          </section>
+          <section
+            className="tc-exclusions tc-choices"
+            aria-label="Sprint choices"
+          >
+            <Gauge />
+            <span>
+              <strong>How the plan fits</strong>
+              Suggested sprints preserve locked decisions, then try eligible
+              findings in descending priority per day, skipping those that do
+              not fit. Rebalancing can change the order.
+              {firstIn && (
+                <span className="block">
+                  In · {firstIn.id}{' '}
+                  {firstIn.humanLocked ? 'is locked in and ' : ''}
+                  takes {firstIn.effortDays} of {sprint.capacityDays} days (
+                  {priorityScore(firstIn)} priority points,{' '}
+                  {(priorityScore(firstIn) / firstIn.effortDays).toFixed(1)} per
+                  day).
+                </span>
+              )}
+              {firstOut && (
+                <span className="block">
+                  Out · {firstOut.id} (
+                  {(priorityScore(firstOut) / firstOut.effortDays).toFixed(1)}{' '}
+                  per day){' '}
+                  {sprint.humanExcludedIds.includes(firstOut.id)
+                    ? 'was excluded by a person.'
+                    : firstOut.humanLocked
+                      ? 'is locked outside the sprint.'
+                      : ['accepted', 'resolved'].includes(firstOut.status)
+                        ? `is ${firstOut.status} and ineligible for automatic selection.`
+                        : firstOut.effortDays > remaining
+                          ? `needs ${firstOut.effortDays} days with ${remaining} remaining.`
+                          : 'fits the remaining capacity but is outside the current selection.'}
+                </span>
+              )}
+            </span>
           </section>
           <section className="tc-sprint-list">
             {sprintFindings.map((finding, index) => (
