@@ -403,6 +403,7 @@ export function OutpostApp() {
     () => riskSummary(workspace.findings),
     [workspace.findings],
   );
+  const hasFindings = summary.total > 0;
   const selectedFinding = workspace.selectedFindingId
     ? (workspace.findings.find(
         (finding) => finding.id === workspace.selectedFindingId,
@@ -1199,9 +1200,14 @@ export function OutpostApp() {
               <h1>{workspace.name}</h1>
             </div>
             <div className="tc-topbar-actions">
-              <div className="tc-risk" aria-live="polite" aria-atomic="true">
+              <div
+                className="tc-risk"
+                aria-live="polite"
+                aria-atomic="true"
+                aria-describedby={hasFindings ? 'score-description' : undefined}
+              >
                 <span>Triage score</span>
-                {summary.total === 0 ? (
+                {!hasFindings ? (
                   <>
                     <strong>Not rated</strong>
                     <small className="block whitespace-normal">
@@ -1215,6 +1221,12 @@ export function OutpostApp() {
                   </>
                 )}
               </div>
+              {hasFindings && (
+                <small id="score-description" className="tc-risk-note">
+                  This score reflects supplied findings and recorded decisions.
+                  It does not assess a live system.
+                </small>
+              )}
               <Button
                 variant="outline"
                 size="sm"

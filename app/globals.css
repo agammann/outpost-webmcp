@@ -310,8 +310,9 @@ body {
   min-width: 0;
 }
 .tc-topbar {
-  height: 76px;
-  padding: 0 28px;
+  min-height: 76px;
+  padding: 8px 28px;
+  column-gap: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -346,6 +347,11 @@ body {
   color: #b9c8d5;
   font-size: 13px;
   white-space: nowrap;
+}
+.tc-risk-note {
+  max-width: 17rem;
+  color: #b9c8d5;
+  font-size: 12px;
 }
 .tc-risk strong {
   margin-left: 8px;
@@ -1948,6 +1954,10 @@ body {
     grid-area: 2 / 2 / 3 / -1;
     border: 0;
     padding: 0;
+  }
+  .tc-risk-note {
+    grid-area: 3 / 2 / 4 / -1;
+    max-width: none;
   }
   .tc-risk strong {
     font-size: 15px;
