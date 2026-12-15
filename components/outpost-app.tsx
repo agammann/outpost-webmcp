@@ -1202,7 +1202,12 @@ export function OutpostApp() {
               <div className="tc-risk" aria-live="polite" aria-atomic="true">
                 <span>Triage score</span>
                 {summary.total === 0 ? (
-                  <strong>Not rated</strong>
+                  <>
+                    <strong>Not rated</strong>
+                    <small className="block whitespace-normal">
+                      Add a finding or load an example.
+                    </small>
+                  </>
                 ) : (
                   <>
                     <strong>{summary.exposure}</strong>

@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 
+const unrated = /Triage score\s*Not rated\s*Add a finding or load an example\.$/;
+
 async function open(page: Page) {
   await page.goto('/');
   await expect(
@@ -96,7 +98,7 @@ test('empty reviews lead with a fictional example and stay unrated until populat
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 568 });
     await expect(score).toBeInViewport({ ratio: 1 });
-    await expect(score).toHaveText(/Triage score\s*Not rated$/);
+    await expect(score).toHaveText(unrated);
     await expect(load).toHaveAccessibleDescription(/fictional findings/);
     await expect(load).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth))
@@ -107,7 +109,7 @@ test('empty reviews lead with a fictional example and stay unrated until populat
     await expect(score).toHaveText(/Triage score\s*[1-9]\d*\/100$/);
     await expect(page.getByText('18 findings', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(score).toHaveText(/Triage score\s*Not rated$/);
+    await expect(score).toHaveText(unrated);
   }
 });
 
@@ -154,10 +156,10 @@ test('personal finding → note → sprint → resolve → backup → restore', 
   await page.getByRole('button', { name: 'New workspace' }).click();
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(score).toBeVisible();
-  await expect(score).toHaveText(/Triage score\s*Not rated$/);
+  await expect(score).toHaveText(unrated);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Load example' })).toBeEnabled();
-  await expect(score).toHaveText(/Triage score\s*Not rated$/);
+  await expect(score).toHaveText(unrated);
   await page.getByLabel('Import workspace backup').setInputFiles(backup!);
   await expect(score).toHaveText(/Triage score\s*0\/100$/);
   await navigate(page, 'Dashboard');
