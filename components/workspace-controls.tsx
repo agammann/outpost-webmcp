@@ -246,8 +246,30 @@ export function WorkspaceControls({
       setMessage(e instanceof Error ? e.message : 'Operation failed.');
     }
   };
+  const empty = state.findings.length === 0;
+  const loadExample = (
+    <button
+      disabled={!ready}
+      aria-describedby={empty ? 'example-description' : undefined}
+      onClick={() => run(() => replace(createSeedWorkspace()))}
+    >
+      Load example
+    </button>
+  );
   return (
     <section className="outpost-controls" aria-label="Workspace controls">
+      {empty && (
+        <header className="outpost-example">
+          <div>
+            <h2>Try a fictional review</h2>
+            <p id="example-description">
+              Explore Atlas’s fictional findings, compare priorities and plan a
+              sprint. WebMCP is optional.
+            </p>
+          </div>
+          {loadExample}
+        </header>
+      )}
       <p>
         {state.example
           ? 'Fictional example — enter your own findings to start a real review.'
@@ -272,12 +294,7 @@ export function WorkspaceControls({
         >
           New workspace
         </button>
-        <button
-          disabled={!ready}
-          onClick={() => run(() => replace(createSeedWorkspace()))}
-        >
-          Load example
-        </button>
+        {!empty && loadExample}
         <button
           disabled={!ready}
           onClick={() =>

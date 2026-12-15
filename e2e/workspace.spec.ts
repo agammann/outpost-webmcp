@@ -87,6 +87,30 @@ test('entry document revalidates privately and references complete client assets
     ).status(),
   ).toBe(404);
 });
+test('empty reviews lead with a fictional example and stay unrated until populated', async ({
+  page,
+}) => {
+  await open(page);
+  const score = page.locator('.tc-risk');
+  const load = page.getByRole('button', { name: 'Load example', exact: true });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 568 });
+    await expect(score).toBeInViewport({ ratio: 1 });
+    await expect(score).toHaveText(/Triage score\s*Not rated$/);
+    await expect(load).toHaveAccessibleDescription(/fictional findings/);
+    await expect(load).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+    await load.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Atlas example review' }))
+      .toBeVisible();
+    await expect(score).toHaveText(/Triage score\s*[1-9]\d*\/100$/);
+    await expect(page.getByText('18 findings', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(score).toHaveText(/Triage score\s*Not rated$/);
+  }
+});
+
 test('personal finding → note → sprint → resolve → backup → restore', async ({
   page,
 }) => {
@@ -117,6 +141,8 @@ test('personal finding → note → sprint → resolve → backup → restore', 
     .getByRole('combobox', { name: 'Status', exact: true })
     .selectOption('resolved');
   await page.getByRole('button', { name: 'Close dialog' }).click();
+  const score = page.locator('.tc-risk');
+  await expect(score).toHaveText(/Triage score\s*0\/100$/);
   await navigate(page, 'Remediation Sprint');
   await expect(page.getByText('0 / 5 days', { exact: true })).toBeVisible();
   const saved = page.waitForEvent('download');
@@ -126,7 +152,14 @@ test('personal finding → note → sprint → resolve → backup → restore', 
   expect(backup).toBeTruthy();
   page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'New workspace' }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(score).toBeVisible();
+  await expect(score).toHaveText(/Triage score\s*Not rated$/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Load example' })).toBeEnabled();
+  await expect(score).toHaveText(/Triage score\s*Not rated$/);
   await page.getByLabel('Import workspace backup').setInputFiles(backup!);
+  await expect(score).toHaveText(/Triage score\s*0\/100$/);
   await navigate(page, 'Dashboard');
   await expect(
     page.getByRole('button', { name: 'Open F-101: Review backup retention' }),

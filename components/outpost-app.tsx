@@ -1199,10 +1199,16 @@ export function OutpostApp() {
               <h1>{workspace.name}</h1>
             </div>
             <div className="tc-topbar-actions">
-              <div className="tc-risk">
+              <div className="tc-risk" aria-live="polite" aria-atomic="true">
                 <span>Triage score</span>
-                <strong>{summary.exposure}</strong>
-                <small>/100</small>
+                {summary.total === 0 ? (
+                  <strong>Not rated</strong>
+                ) : (
+                  <>
+                    <strong>{summary.exposure}</strong>
+                    <small>/100</small>
+                  </>
+                )}
               </div>
               <Button
                 variant="outline"

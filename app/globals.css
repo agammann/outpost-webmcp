@@ -343,8 +343,9 @@ body {
 .tc-risk {
   padding-right: 14px;
   border-right: 1px solid var(--border);
-  color: #758292;
-  font-size: 11px;
+  color: #b9c8d5;
+  font-size: 13px;
+  white-space: nowrap;
 }
 .tc-risk strong {
   margin-left: 8px;
@@ -352,7 +353,8 @@ body {
   font-size: 20px;
 }
 .tc-risk small {
-  color: #687483;
+  color: inherit;
+  font-size: 12px;
 }
 .tc-content {
   padding: 26px 28px 46px;
@@ -686,9 +688,6 @@ body {
   .tc-topbar {
     position: relative;
     padding: 0 16px;
-  }
-  .tc-risk {
-    display: none;
   }
   .tc-content {
     padding: 22px 16px 34px;
@@ -1937,15 +1936,21 @@ body {
     margin-left: auto;
   }
   .tc-topbar {
-    padding: 0 13px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 7px;
+    padding: 10px 13px;
   }
-  .tc-topbar > div:nth-child(2) {
-    flex: 1;
-    margin-left: 7px;
+  .tc-topbar-actions {
+    display: contents;
   }
-  .tc-topbar-actions .tc-risk,
-  .tc-topbar-actions button:first-of-type {
-    display: none;
+  .tc-risk {
+    grid-area: 2 / 2 / 3 / -1;
+    border: 0;
+    padding: 0;
+  }
+  .tc-risk strong {
+    font-size: 15px;
   }
   .tc-content-live {
     padding: 20px 14px 40px;
@@ -2043,6 +2048,38 @@ body {
   background: #203444;
   color: #e4f2f3;
   cursor: pointer;
+}
+.outpost-example {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #30404f;
+}
+.outpost-example > div {
+  flex: 1 1 320px;
+}
+.outpost-example h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+.outpost-example p {
+  margin: 4px 0 0;
+}
+.outpost-example button {
+  background: #5eead4;
+  border-color: #5eead4;
+  color: #0d2525;
+  font-weight: 650;
+}
+.outpost-example button:enabled:hover {
+  background: #99f6e4;
+}
+.outpost-example button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 button:disabled {
   opacity: 0.45;
@@ -2144,9 +2181,6 @@ button:disabled {
 .tc-detail-dialog h2,
 .tc-sprint-list h3 {
   overflow-wrap: anywhere;
-}
-.tc-topbar-actions button:first-of-type {
-  display: inline-flex;
 }
 @media (max-width: 780px) {
   .tc-topbar {
