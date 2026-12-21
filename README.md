@@ -4,7 +4,7 @@ Organize security findings, record review decisions, and build remediation plans
 
 [Open Outpost](https://outpost-webmcp.alx21.chatgpt.site/) · [WebMCP tools](WEBMCP.md) · [Architecture](ARCHITECTURE.md)
 
-In an empty workspace, choose **Load example** and open **Remediation Sprint**. The five-day plan covers **41%** of unresolved priority points. Set capacity to eight days and choose **Rebalance** to reach **54%**. The percentages describe the [fictional backlog](lib/seed-data.ts#L26-L279).
+In an empty workspace, choose **Load example**, open **Remediation Sprint**, and select **Create suggested sprint**. The five-day plan covers **41%** of unresolved priority points. Set capacity to eight days and choose **Rebalance** to reach **54%**. The percentages describe the [fictional backlog](lib/seed-data.ts#L26-L279).
 
 Outpost is free to use in the browser. Start with an empty review, enter your own findings, or load the clearly labeled fictional example. Compatible browser agents can inspect and update the same workspace through 14 WebMCP tools. Ordinary browsers support the full manual workflow.
 
@@ -81,7 +81,7 @@ pnpm exec playwright install chrome
 pnpm test:webmcp
 ```
 
-The 28 unit tests cover domain invariants, schema validation, backup integrity, migration, and failed or stale storage writes; six additional tests verify the bounded brace tooling. Nine ordinary browser tests run against the built Worker and cover a personal review through backup/restore, corrupted storage, failed saves, stale tabs, mobile rendering, a registration adapter and document/asset delivery. Five separate native browser tests use the browser's actual `document.modelContext`, discover all 14 tools, execute every tool, and check visible state, reload persistence, locks, capacity, Undo, invalid inputs, failed saves, stale tabs, cleanup, and back-forward caching. CI runs both suites against the production Worker and retains the native JSON report. See [WEBMCP.md](WEBMCP.md) for commands and the dated compatibility results.
+The 28 unit tests cover domain invariants, schema validation, backup integrity, migration, and failed or stale storage writes; six additional tests verify the bounded brace tooling. Eleven ordinary browser tests run against the built Worker and cover a personal review through backup/restore, corrupted storage, failed saves, stale tabs, mobile rendering, a registration adapter and document/asset delivery. Five separate native browser tests use the browser's actual `document.modelContext`, discover all 14 tools, execute every tool, and check visible state, reload persistence, locks, capacity, Undo, invalid inputs, failed saves, stale tabs, cleanup, and back-forward caching. CI runs both suites against the production Worker and retains the native JSON report. See [WEBMCP.md](WEBMCP.md) for commands and the dated compatibility results.
 
 The source package helper requires a clean committed tree and uses that exact commit. CI verifies the ZIP's tracked file set, source bytes and checksums, then installs, builds and runs ordinary/native cases from a fresh extraction outside the checkout. Only a verified main push can publish its source artifact. Run `pnpm security:audit` when changing dependencies. CI retains the full dependency reports in its artifacts.
 

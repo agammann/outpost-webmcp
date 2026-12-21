@@ -448,6 +448,51 @@ function sortSprintCandidates(
   });
 }
 
+function selectSprintFindings(
+  state: WorkspaceState,
+  capacity: number,
+  prioritizeBy: RebalanceMode,
+  effortUnit: 'engineering days' | 'days',
+) {
+  assertEnum(prioritizeBy, 'prioritizeBy', [
+    'risk',
+    'effort',
+    'risk_to_effort',
+  ] as const);
+
+  const selected =
+    state.sprint?.findingIds.filter(
+      (id) => requireFinding(state, id).humanLocked,
+    ) ?? [];
+  const excluded = new Set(state.sprint?.humanExcludedIds);
+  const candidates = sortSprintCandidates(
+    state.findings.filter(
+      (finding) =>
+        finding.status !== 'resolved' &&
+        finding.status !== 'accepted' &&
+        !finding.humanLocked &&
+        !excluded.has(finding.id),
+    ),
+    prioritizeBy,
+  );
+
+  let used = selected.reduce(
+    (sum, id) => sum + requireFinding(state, id).effortDays,
+    0,
+  );
+  if (used > capacity)
+    throw new Error(
+      `Human-locked sprint items require ${used} ${effortUnit}, exceeding the ${capacity}-day capacity.`,
+    );
+  for (const finding of candidates) {
+    if (used + finding.effortDays <= capacity) {
+      selected.push(finding.id);
+      used += finding.effortDays;
+    }
+  }
+  return { selected, used };
+}
+
 export function applyOptimizeSprint(
   state: WorkspaceState,
   sprintName: string,
@@ -457,47 +502,12 @@ export function applyOptimizeSprint(
 ) {
   const name = assertText(sprintName, 'sprintName', 2, 80);
   const capacity = assertNumber(capacityDays, 'capacityDays', 0.5, 60);
-  assertEnum(prioritizeBy, 'prioritizeBy', [
-    'risk',
-    'effort',
-    'risk_to_effort',
-  ] as const);
-
-  const preservedExclusions = state.sprint?.humanExcludedIds ?? [];
-  const lockedIn =
-    state.sprint?.findingIds.filter(
-      (id) => requireFinding(state, id).humanLocked,
-    ) ?? [];
-  const lockedOut = state.findings
-    .filter((finding) => finding.humanLocked && !lockedIn.includes(finding.id))
-    .map((finding) => finding.id);
-  const excluded = new Set([...preservedExclusions, ...lockedOut]);
-  const candidates = sortSprintCandidates(
-    state.findings.filter(
-      (finding) =>
-        finding.status !== 'resolved' &&
-        finding.status !== 'accepted' &&
-        !excluded.has(finding.id) &&
-        !lockedIn.includes(finding.id),
-    ),
+  const { selected, used } = selectSprintFindings(
+    state,
+    capacity,
     prioritizeBy,
+    'engineering days',
   );
-
-  const selected = [...lockedIn];
-  let used = lockedIn.reduce(
-    (sum, id) => sum + requireFinding(state, id).effortDays,
-    0,
-  );
-  if (used > capacity)
-    throw new Error(
-      `Human-locked sprint items require ${used} engineering days, exceeding the ${capacity}-day capacity.`,
-    );
-  for (const finding of candidates) {
-    if (used + finding.effortDays <= capacity) {
-      selected.push(finding.id);
-      used += finding.effortDays;
-    }
-  }
   if (selected.length === 0)
     throw new Error(
       'No eligible findings fit within the requested sprint capacity.',
@@ -510,7 +520,7 @@ export function applyOptimizeSprint(
       name,
       capacityDays: capacity,
       findingIds: selected,
-      humanExcludedIds: preservedExclusions,
+      humanExcludedIds: state.sprint?.humanExcludedIds ?? [],
       createdAt: state.sprint?.createdAt ?? now,
       updatedAt: now,
     },
@@ -569,43 +579,13 @@ export function applyRebalanceSprint(
       'No remediation sprint exists yet. Create one before rebalancing.',
     );
   const capacity = assertNumber(capacityDays, 'capacityDays', 0.5, 60);
-  assertEnum(prioritizeBy, 'prioritizeBy', [
-    'risk',
-    'effort',
-    'risk_to_effort',
-  ] as const);
-  const lockedIn = state.sprint.findingIds.filter(
-    (id) => requireFinding(state, id).humanLocked,
-  );
-  const lockedOut = state.findings
-    .filter((f) => f.humanLocked && !state.sprint!.findingIds.includes(f.id))
-    .map((f) => f.id);
-  const excluded = new Set([...state.sprint.humanExcludedIds, ...lockedOut]);
-  const candidates = sortSprintCandidates(
-    state.findings.filter(
-      (f) =>
-        f.status !== 'resolved' &&
-        f.status !== 'accepted' &&
-        !excluded.has(f.id) &&
-        !lockedIn.includes(f.id),
-    ),
+  const { selected, used } = selectSprintFindings(
+    state,
+    capacity,
     prioritizeBy,
+    'days',
   );
-  const selected = [...lockedIn];
-  let used = lockedIn.reduce(
-    (sum, id) => sum + requireFinding(state, id).effortDays,
-    0,
-  );
-  if (used > capacity)
-    throw new Error(
-      `Human-locked sprint items require ${used} days, exceeding the ${capacity}-day capacity.`,
-    );
-  for (const finding of candidates) {
-    if (used + finding.effortDays <= capacity) {
-      selected.push(finding.id);
-      used += finding.effortDays;
-    }
-  }
+  const lockedCount = state.findings.filter((f) => f.humanLocked).length;
   const sprint = {
     ...state.sprint,
     capacityDays: capacity,
@@ -620,7 +600,7 @@ export function applyRebalanceSprint(
     },
     actor,
     'rebalanced remediation sprint',
-    `${actor === 'agent' ? 'Agent' : 'Human'} rebalanced by ${prioritizeBy.replaceAll('_', ' ')} to ${used}/${capacity} days while preserving ${lockedIn.length + lockedOut.length} human-locked decisions.`,
+    `${actor === 'agent' ? 'Agent' : 'Human'} rebalanced by ${prioritizeBy.replaceAll('_', ' ')} to ${used}/${capacity} days while preserving ${lockedCount} human-locked decisions.`,
   );
 }
 
