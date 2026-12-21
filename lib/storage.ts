@@ -4,6 +4,7 @@ import {
   LEVELS,
   SEVERITIES,
   STATUSES,
+  fitsCapacity,
   safeId,
   type Finding,
   type WorkspaceState,
@@ -145,7 +146,7 @@ export function validateWorkspace(value: unknown): WorkspaceState {
     const effort = state.findings
       .filter((f) => state.sprint!.findingIds.includes(f.id))
       .reduce((n, f) => n + f.effortDays, 0);
-    if (effort > state.sprint.capacityDays + 1e-8)
+    if (!fitsCapacity(effort, state.sprint.capacityDays))
       throw new Error('Sprint effort exceeds capacity.');
   }
   return state;

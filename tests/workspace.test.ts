@@ -100,6 +100,26 @@ void test('mutations are immutable and add auditable provenance', () => {
   assert.match(after.activity[0].detail, /F-105/);
 });
 
+void test('fractional efforts that exactly fill capacity fit every sprint path', () => {
+  const state = createSeedWorkspace();
+  state.findings = state.findings.slice(0, 2).map((finding, i) => ({
+    ...finding,
+    effortDays: i ? 0.9 : 0.8,
+    humanLocked: false,
+    status: 'open',
+  }));
+  const ids = state.findings.map((finding) => finding.id);
+  const plan = applyOptimizeSprint(state, 'Exact fit', 1.7, 'effort', 'human');
+  assert.deepEqual(plan.sprint?.findingIds, ids);
+  const manual = applyCreateSprint(state, ids, 'Exact fit', 1.7, 'human');
+  const rebalanced = applyRebalanceSprint(manual, 1.7, 'effort', 'human');
+  assert.deepEqual(rebalanced.sprint?.findingIds, ids);
+  assert.throws(
+    () => applyCreateSprint(state, ids, 'Too small', 1.69, 'human'),
+    /exceeding/,
+  );
+});
+
 void test('sprint creation rejects over-capacity selections', () => {
   const state = createSeedWorkspace();
   assert.throws(

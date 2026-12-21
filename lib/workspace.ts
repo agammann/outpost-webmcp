@@ -5,6 +5,7 @@ import {
   STATUSES,
   priorityScore,
   riskSummary,
+  fitsCapacity,
   safeId,
   type Actor,
   type Confidence,
@@ -408,7 +409,7 @@ export function applyCreateSprint(
     (sum, id) => sum + requireFinding(state, id).effortDays,
     0,
   );
-  if (effort > capacity)
+  if (!fitsCapacity(effort, capacity))
     throw new Error(
       `Selected findings require ${effort} engineering days, exceeding the ${capacity}-day capacity.`,
     );
@@ -480,12 +481,12 @@ function selectSprintFindings(
     (sum, id) => sum + requireFinding(state, id).effortDays,
     0,
   );
-  if (used > capacity)
+  if (!fitsCapacity(used, capacity))
     throw new Error(
       `Human-locked sprint items require ${used} ${effortUnit}, exceeding the ${capacity}-day capacity.`,
     );
   for (const finding of candidates) {
-    if (used + finding.effortDays <= capacity) {
+    if (fitsCapacity(used + finding.effortDays, capacity)) {
       selected.push(finding.id);
       used += finding.effortDays;
     }

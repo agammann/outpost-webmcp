@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.8
+
+- Show an unrated triage score for empty reviews, explain what the score measures and make the fictional example easier to find on small screens.
+- Share selection rules between suggested sprints and rebalancing. Apply the same rounding tolerance as saved reviews so fractional estimates that exactly fit are accepted.
+- Document the example sprint and rebalance steps, correct browser test counts and include the semver 7.8.6 lockfile update.
+
 ## 1.1.7
 
 - Fix horizontal scrolling in sprint results on narrow screens. Check that sprint rows fit at 320, 390 and 1280 pixels.

@@ -58,6 +58,11 @@ export type ActivityEntry = {
   createdAt: string;
 };
 
+// Allow for rounding when adding fractional engineering days.
+export function fitsCapacity(effort: number, capacity: number) {
+  return effort <= capacity + 1e-8;
+}
+
 export type Sprint = {
   name: string;
   capacityDays: number;
