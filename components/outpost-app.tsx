@@ -1419,13 +1419,25 @@ export function OutpostApp() {
                       sortedFindings.find((f) => f.id !== selectedFinding.id)
                         ?.id ?? '',
                     );
-                    if (other)
-                      ui.reprioritize(
-                        [selectedFinding.id, other],
-                        [selectedFinding.id, other],
-                        'Analyst adjusted relative priority in the interface.',
-                        'human',
-                      );
+                    const target = other?.trim();
+                    if (!target || target === selectedFinding.id) return;
+                    const ids = sortedFindings.map((finding) => finding.id);
+                    const from = ids.indexOf(selectedFinding.id);
+                    const to = ids.indexOf(target);
+                    if (to < 0) {
+                      setError('Finding not found.');
+                      return;
+                    }
+                    if (from + 1 === to) return;
+                    const affected = ids.slice(Math.min(from, to), Math.max(from, to) + 1);
+                    const order = affected.filter((id) => id !== selectedFinding.id);
+                    order.splice(order.indexOf(target), 0, selectedFinding.id);
+                    ui.reprioritize(
+                      affected,
+                      order,
+                      'Analyst adjusted relative priority in the interface.',
+                      'human',
+                    );
                   }}
                 >
                   Move before…

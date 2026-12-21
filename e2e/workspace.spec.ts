@@ -421,3 +421,21 @@ test('first run explains sprint choices', async ({ page }) => {
   expect(await choices.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await expect(page.getByText('Human exclusions preserved')).toBeVisible();
 });
+
+test('Move before inserts across ranks and keeps the other findings in order', async ({ page }) => {
+  await open(page);
+  await example(page);
+  await navigate(page, 'Findings');
+  const rows = page.locator('.tc-findings-list button');
+  const move = async (id: string, target: string) => {
+    await rows.filter({ hasText: id }).click();
+    page.once('dialog', (prompt) => prompt.accept(target));
+    await page.getByRole('button', { name: /Move before/ }).click();
+    await page.getByRole('button', { name: 'Close dialog' }).click();
+  };
+  await move('F-103', 'F-101');
+  await expect(rows.nth(1)).toContainText('F-101');
+  await move('F-103', 'F-104');
+  await expect(rows.nth(2)).toContainText('F-103');
+  await expect(rows.nth(3)).toContainText('F-104');
+});
