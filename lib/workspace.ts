@@ -7,6 +7,7 @@ import {
   riskSummary,
   fitsCapacity,
   safeId,
+  sumDays,
   type Actor,
   type Confidence,
   type Finding,
@@ -367,6 +368,10 @@ export function applyLock(
   );
 }
 
+function sprintDays(state: WorkspaceState, ids: string[]) {
+  return sumDays(ids.map((id) => requireFinding(state, id).effortDays));
+}
+
 export function applyCreateSprint(
   state: WorkspaceState,
   findingIds: string[],
@@ -411,7 +416,7 @@ export function applyCreateSprint(
   );
   if (!fitsCapacity(effort, capacity))
     throw new Error(
-      `Selected findings require ${effort} engineering days, exceeding the ${capacity}-day capacity.`,
+      `Selected findings require ${sprintDays(state, ids)} engineering days, exceeding the ${capacity}-day capacity.`,
     );
   const now = new Date().toISOString();
   const next: WorkspaceState = {
@@ -432,7 +437,7 @@ export function applyCreateSprint(
     next,
     actor,
     'created remediation sprint',
-    `${actor === 'agent' ? 'Agent' : 'Human'} created “${name}” with ${ids.length} findings in ${effort}/${capacity} days.`,
+    `${actor === 'agent' ? 'Agent' : 'Human'} created “${name}” with ${ids.length} findings in ${sprintDays(state, ids)}/${capacity} days.`,
   );
 }
 
@@ -483,7 +488,7 @@ function selectSprintFindings(
   );
   if (!fitsCapacity(used, capacity))
     throw new Error(
-      `Human-locked sprint items require ${used} ${effortUnit}, exceeding the ${capacity}-day capacity.`,
+      `Human-locked sprint items require ${sprintDays(state, selected)} ${effortUnit}, exceeding the ${capacity}-day capacity.`,
     );
   for (const finding of candidates) {
     if (fitsCapacity(used + finding.effortDays, capacity)) {
@@ -491,7 +496,7 @@ function selectSprintFindings(
       used += finding.effortDays;
     }
   }
-  return { selected, used };
+  return { selected, used: sprintDays(state, selected) };
 }
 
 export function applyOptimizeSprint(

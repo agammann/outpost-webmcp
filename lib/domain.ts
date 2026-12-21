@@ -58,6 +58,22 @@ export type ActivityEntry = {
   createdAt: string;
 };
 
+// Sum validated day inputs (0.5–60, optionally negated for remaining days)
+// as decimal units for display and reports. Keep scheduling arithmetic separate.
+export function sumDays(days: number[]) {
+  const parts = days.map((day) => String(day).split('.'));
+  const places = Math.max(
+    0,
+    ...parts.map(([, fraction = '']) => fraction.length),
+  );
+  const units = parts.reduce(
+    (sum, [whole, fraction = '']) =>
+      sum + BigInt(whole + fraction.padEnd(places, '0')),
+    BigInt(0),
+  );
+  return Number(`${units}e-${places}`);
+}
+
 // Allow for rounding when adding fractional engineering days.
 export function fitsCapacity(effort: number, capacity: number) {
   return effort <= capacity + 1e-8;

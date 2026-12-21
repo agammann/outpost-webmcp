@@ -49,6 +49,7 @@ import {
   priorityScore,
   riskSummary,
   safeId,
+  sumDays,
   type Finding,
   type FindingStatus,
   type Severity,
@@ -77,14 +78,6 @@ import {
 } from '@/lib/webmcp/register-tools';
 
 type View = 'dashboard' | 'findings' | 'sprint' | 'activity' | 'webmcp';
-
-function totalEffort(findings: Finding[], ids: string[]) {
-  return ids.reduce(
-    (sum, id) =>
-      sum + (findings.find((finding) => finding.id === id)?.effortDays ?? 0),
-    0,
-  );
-}
 
 function riskReduction(findings: Finding[], ids: string[]) {
   const active = findings.filter((finding) => finding.status !== 'resolved');
@@ -765,8 +758,12 @@ export function OutpostApp() {
     workspace.findings.find(
       (finding) => !sprint.findingIds.includes(finding.id),
     );
+  const efforts = sprintFindings.map((finding) => finding.effortDays);
   const remaining = sprint
-    ? sprint.capacityDays - totalEffort(workspace.findings, sprint.findingIds)
+    ? Math.max(
+        0,
+        sumDays([sprint.capacityDays, ...efforts.map((days) => -days)]),
+      )
     : 0;
 
   const sprintView = (
@@ -821,8 +818,7 @@ export function OutpostApp() {
               <div>
                 <small>Capacity used</small>
                 <strong>
-                  {totalEffort(workspace.findings, sprint.findingIds)} /{' '}
-                  {sprint.capacityDays} days
+                  {sumDays(efforts)} / {sprint.capacityDays} days
                 </strong>
               </div>
             </article>

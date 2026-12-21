@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9
+
+- Show fractional sprint totals and remaining capacity without floating-point noise in the workspace, new activity entries, WebMCP results and capacity errors. Sprint selection and existing saved history are unchanged.
+
 ## 1.1.8
 
 - Show an unrated triage score for empty reviews, explain what the score measures and make the fictional example easier to find on small screens.

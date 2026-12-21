@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { priorityFormula, priorityScore, riskSummary } from '../lib/domain.js';
+import {
+  priorityFormula,
+  priorityScore,
+  riskSummary,
+  sumDays,
+} from '../lib/domain.js';
 import { createSeedWorkspace } from '../lib/seed-data.js';
 import {
   applyCreateSprint,
@@ -114,10 +119,28 @@ void test('fractional efforts that exactly fill capacity fit every sprint path',
   const manual = applyCreateSprint(state, ids, 'Exact fit', 1.7, 'human');
   const rebalanced = applyRebalanceSprint(manual, 1.7, 'effort', 'human');
   assert.deepEqual(rebalanced.sprint?.findingIds, ids);
+  for (const result of [plan, manual, rebalanced])
+    assert.match(result.activity[0].detail, /1\.7\/1\.7 days/);
   assert.throws(
     () => applyCreateSprint(state, ids, 'Too small', 1.69, 'human'),
-    /exceeding/,
+    /require 1\.7 engineering days, exceeding the 1\.69-day capacity/,
   );
+  const locked = ids.reduce(
+    (s, id) => applyLock(s, id, true, 'Keep in scope', 'human'),
+    manual,
+  );
+  assert.throws(
+    () => applyRebalanceSprint(locked, 1.69, 'effort', 'agent'),
+    /Human-locked sprint items require 1\.7 days/,
+  );
+});
+
+void test('day totals retain input precision and clean up remaining capacity', () => {
+  assert.equal(sumDays([]), 0);
+  assert.equal(sumDays([2, 1.5]), 3.5);
+  assert.equal(sumDays([0.8123456789, 0.9]), 1.7123456789);
+  assert.equal(sumDays([1.7, -0.8, -0.9]), 0);
+  assert.equal(sumDays([2, -0.8, -0.9]), 0.3);
 });
 
 void test('sprint creation rejects over-capacity selections', () => {

@@ -6,6 +6,7 @@ import {
   STATUSES,
   priorityFormula,
   priorityScore,
+  sumDays,
   type Finding,
 } from '../domain.js';
 import {
@@ -553,9 +554,8 @@ export function createWebMcpTools(api: WorkspaceApi): WebMcpTool[] {
               );
         if (!sprint)
           throw new Error('Outpost could not create the remediation sprint.');
-        const usedDays = sprint.findingIds.reduce(
-          (sum, id) => sum + api.inspectFinding(id).effortDays,
-          0,
+        const usedDays = sumDays(
+          sprint.findingIds.map((id) => api.inspectFinding(id).effortDays),
         );
         return result({
           ok: true,

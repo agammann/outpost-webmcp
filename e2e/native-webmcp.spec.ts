@@ -332,6 +332,49 @@ test('all fourteen native tools share visible durable state, locks, capacity and
   ).toMatchObject({ severity: 'critical', status: 'open', humanLocked: false });
 });
 
+test('fractional sprint totals agree across tools, activity and reload', async ({
+  page,
+}) => {
+  await example(page);
+  const backup = JSON.parse((await stored(page))!);
+  backup.workspace.findings[0].effortDays = 0.8;
+  backup.workspace.findings[1].effortDays = 0.9;
+  await page.evaluate(
+    ({ key, backup }) => localStorage.setItem(key, JSON.stringify(backup)),
+    { key, backup },
+  );
+  await page.reload();
+  await ready(page);
+  const create = (capacityDays: number) =>
+    call(page, 'create_remediation_sprint', {
+      findingIds: ['F-101', 'F-102'],
+      capacityDays,
+    });
+  expect(await create(1.7)).toMatchObject({ ok: true, usedDays: 1.7 });
+  await navigate(page, 'Remediation Sprint');
+  const total = page.getByText('1.7 / 1.7 days', { exact: true });
+  await expect(total).toBeVisible();
+  await expect(page.getByLabel('Sprint choices')).toContainText(
+    'with 0 remaining',
+  );
+  const saved = await stored(page);
+  expect(await create(1.69)).toMatchObject({
+    ok: false,
+    error: expect.stringContaining(
+      'require 1.7 engineering days, exceeding the 1.69-day capacity',
+    ),
+  });
+  expect(await stored(page)).toBe(saved);
+  await page.reload();
+  await ready(page);
+  await navigate(page, 'Remediation Sprint');
+  await expect(total).toBeVisible();
+  await navigate(page, 'Activity');
+  await expect(page.locator('.tc-activity-page')).toContainText(
+    '2 findings in 1.7/1.7 days',
+  );
+});
+
 test('native validation and human locks reject changes without altering saved data', async ({
   page,
 }) => {
