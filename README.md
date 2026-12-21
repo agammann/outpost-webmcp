@@ -4,6 +4,8 @@ Organize security findings, record review decisions, and build remediation plans
 
 [Open Outpost](https://outpost-webmcp.alx21.chatgpt.site/) · [WebMCP tools](WEBMCP.md) · [Architecture](ARCHITECTURE.md)
 
+In an empty workspace, choose **Load example** and open **Remediation Sprint**. The five-day plan covers **41%** of unresolved priority points. Set capacity to eight days and choose **Rebalance** to reach **54%**. The percentages describe the [fictional backlog](lib/seed-data.ts#L26-L279).
+
 Outpost is free to use in the browser. Start with an empty review, enter your own findings, or load the clearly labeled fictional example. Compatible browser agents can inspect and update the same workspace through 14 WebMCP tools. Ordinary browsers support the full manual workflow.
 
 Source version **1.1.7** provides this bounded v1 workspace, with [upgrade and recovery guidance](docs/STABILITY.md), patched Vite development tooling, checked Worker runtime declarations and private revalidation for the entry document.
