@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10
+
+- Moving a finding before another now keeps the intervening findings in their original order.
+
 ## 1.1.9
 
 - Show fractional sprint totals and remaining capacity without floating-point noise in the workspace, new activity entries, WebMCP results and capacity errors. Sprint selection and existing saved history are unchanged.
