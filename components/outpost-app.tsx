@@ -1442,7 +1442,16 @@ export function OutpostApp() {
               </p>
             </header>
             <div className="tc-detail-scroll">
-              {error && <div className="outpost-error" role="alert">{error}<button onClick={() => setError('')}>Dismiss</button>{!hydrated && <span>Close the finding to access recovery actions.</span>}</div>}
+              {error && (
+                <div className="outpost-error" role="alert">
+                  {error}
+                  {hydrated ? (
+                    <button onClick={() => setError('')}>Dismiss</button>
+                  ) : (
+                    <span> Close the finding to access recovery actions.</span>
+                  )}
+                </div>
+              )}
               <section className="tc-detail-summary">
                 <p>{selectedFinding.description}</p>
                 <dl>
