@@ -517,8 +517,8 @@ test('accessible finding comparison is local until confirmed and enforces two to
   await expect(panel.getByRole('heading', { name: 'Finding priorities side by side' })).toBeVisible();
   await expect(panel.locator('.tc-comparison-grid article')).toHaveCount(2);
   for (const id of chosen) await expect(panel.getByText(id!, { exact: true })).toBeVisible();
-  const oldState = JSON.parse(before ?? '{}');
-  const newState = JSON.parse(await stored() ?? '{}');
+  const oldState = JSON.parse(before ?? '{}').workspace;
+  const newState = JSON.parse(await stored() ?? '{}').workspace;
   expect(newState.findings).toEqual(oldState.findings);
   expect(newState.sprint).toEqual(oldState.sprint);
   expect(newState.comparisonIds).toEqual(chosen);
