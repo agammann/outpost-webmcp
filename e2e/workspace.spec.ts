@@ -113,6 +113,37 @@ test('empty reviews lead with a fictional example and stay unrated until populat
   }
 });
 
+test('fictional sprint review shows the reduction after marking a sample finding resolved', async ({
+  page,
+}) => {
+  await open(page);
+  await example(page);
+  await navigate(page, 'Remediation Sprint');
+  await page.getByRole('button', { name: 'Create suggested sprint' }).click();
+  const practice = page.getByRole('region', {
+    name: 'Fictional finding review practice',
+  });
+  await expect(practice).toContainText('fictional exercise only');
+  const review = practice.getByRole('button', {
+    name: /Review F-\d+ \(fictional\)/,
+  });
+  const id = (await review.innerText()).match(/F-\d+/)![0];
+  await review.click();
+  await page
+    .getByRole('combobox', { name: 'Status', exact: true })
+    .selectOption('resolved');
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await expect(practice.getByRole('status')).toContainText(`${id}: resolved`);
+  await expect(practice.getByRole('status')).toContainText(
+    'no longer in the sprint',
+  );
+  await expect(page.getByRole('button', { name: `Remove ${id}` })).toHaveCount(
+    0,
+  );
+  await practice.getByRole('button', { name: 'Clear comparison' }).click();
+  await expect(practice).toContainText('fictional exercise only');
+});
+
 test('personal finding → note → sprint → resolve → backup → restore', async ({
   page,
 }) => {

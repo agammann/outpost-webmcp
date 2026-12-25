@@ -192,6 +192,11 @@ export function OutpostApp() {
   const [search, setSearch] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
   const [sprintCapacity, setSprintCapacity] = useState(5);
+  const [practiceReview, setPracticeReview] = useState<{
+    id: string;
+    days: number;
+    count: number;
+  } | null>(null);
   const [rebalanceMode, setRebalanceMode] =
     useState<RebalanceMode>('risk_to_effort');
   const [hydrated, setHydrated] = useState(false);
@@ -929,6 +934,65 @@ export function OutpostApp() {
               )}
             </span>
           </section>
+          {workspace.example && (firstIn || practiceReview) && (
+            <section
+              className="tc-exclusions tc-choices"
+              aria-label="Fictional finding review practice"
+            >
+              <Gauge />
+              <span>
+                <strong>Practice: review a scheduled fictional finding</strong>
+                {!practiceReview ? (
+                  <span className="block">
+                    Open the finding, inspect its recorded evidence, and set its
+                    status to Resolved for this fictional exercise only. Close
+                    the dialog to compare the sprint. The demo does not verify
+                    or fix a real system.
+                  </span>
+                ) : (
+                  <output className="block">
+                    {practiceReview.id}:{' '}
+                    {workspace.findings.find(
+                      (finding) => finding.id === practiceReview.id,
+                    )?.status ?? 'not present'}
+                    . Before: {practiceReview.days} days, {practiceReview.count}{' '}
+                    items. Now: {sumDays(efforts)} days, {sprintFindings.length}{' '}
+                    items.{' '}
+                    {sprint.findingIds.includes(practiceReview.id)
+                      ? 'The finding remains scheduled.'
+                      : 'The finding is no longer in the sprint.'}
+                  </output>
+                )}
+                <span className="mt-2 flex flex-wrap gap-2">
+                  {firstIn && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setPracticeReview({
+                          id: firstIn.id,
+                          days: sumDays(efforts),
+                          count: sprintFindings.length,
+                        });
+                        selectFinding(firstIn.id);
+                      }}
+                    >
+                      Review {firstIn.id} (fictional)
+                    </Button>
+                  )}
+                  {practiceReview && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPracticeReview(null)}
+                    >
+                      Clear comparison
+                    </Button>
+                  )}
+                </span>
+              </span>
+            </section>
+          )}
           <section className="tc-sprint-list">
             {sprintFindings.map((finding, index) => (
               <article

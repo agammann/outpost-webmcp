@@ -4,7 +4,7 @@ Organize security findings, record review decisions, and build remediation plans
 
 [Open Outpost](https://outpost-webmcp.alx21.chatgpt.site/) · [WebMCP tools](WEBMCP.md) · [Architecture](ARCHITECTURE.md)
 
-In an empty workspace, choose **Load example**, open **Remediation Sprint**, and select **Create suggested sprint**. The five-day plan covers **41%** of unresolved priority points. Set capacity to eight days and choose **Rebalance** to reach **54%**. The percentages describe the [fictional backlog](lib/seed-data.ts#L26-L279).
+In an empty workspace, choose **Load example**, open **Remediation Sprint**, and select **Create suggested sprint**. The five-day plan covers **41%** of unresolved priority points. Set capacity to eight days and choose **Rebalance** to reach **54%**. The percentages describe the [fictional backlog](lib/seed-data.ts#L26-L279). In the sprint, choose **Review (fictional)** for the suggested finding, inspect its evidence, and resolve it in the practice workspace to compare capacity and item counts before and after.
 
 Outpost is free to use in the browser. Start with an empty review, enter your own findings, or load the clearly labeled fictional example. Compatible browser agents can inspect and update the same workspace through 14 WebMCP tools. Ordinary browsers support the full manual workflow.
 
