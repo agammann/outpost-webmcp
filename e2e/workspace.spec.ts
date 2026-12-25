@@ -472,3 +472,57 @@ test('Move before inserts across ranks and keeps the other findings in order', a
   await expect(rows.nth(2)).toContainText('F-103');
   await expect(rows.nth(3)).toContainText('F-104');
 });
+
+test('accessible finding comparison is local until confirmed and enforces two to six', async ({ page }) => {
+  await open(page);
+  await example(page);
+  const trigger = page.getByRole('button', { name: 'Compare findings', exact: true });
+  const stored = () => page.evaluate(() => localStorage.getItem('outpost-workspace-v1'));
+  const before = await stored();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 760 });
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Compare findings' });
+    await expect(dialog).toBeVisible();
+    const boxes = dialog.getByRole('checkbox');
+    const submit = dialog.getByRole('button', { name: 'Compare selected findings' });
+    await expect(dialog.getByText('2 of 6 selected')).toBeVisible();
+    const checked = dialog.getByRole('checkbox', { checked: true });
+    await checked.first().uncheck();
+    await expect(submit).toBeDisabled();
+    await checked.first().uncheck();
+    await expect(submit).toBeDisabled();
+    for (let index = 0; index < 6; index++) await boxes.nth(index).check();
+    await expect(dialog.getByText('6 of 6 selected')).toBeVisible();
+    await expect(boxes.nth(6)).toBeDisabled();
+    await expect(submit).toBeEnabled();
+    expect(await dialog.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(
+      await dialog.evaluate((node) => node.clientWidth),
+    );
+    expect(await stored()).toEqual(before);
+    if (width === 320) await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    expect(await stored()).toEqual(before);
+  }
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Compare findings' });
+  const chosen = await dialog.getByRole('checkbox', { checked: true }).evaluateAll(
+    (nodes) => nodes.map((node) => node.closest('label')?.textContent?.split(':')[0]),
+  );
+  await dialog.getByRole('button', { name: 'Compare selected findings' }).click();
+  await expect(dialog).toHaveCount(0);
+  const panel = page.locator('.tc-comparison-panel');
+  await expect(panel.getByRole('heading', { name: 'Finding priorities side by side' })).toBeVisible();
+  await expect(panel.locator('.tc-comparison-grid article')).toHaveCount(2);
+  for (const id of chosen) await expect(panel.getByText(id!, { exact: true })).toBeVisible();
+  const oldState = JSON.parse(before ?? '{}');
+  const newState = JSON.parse(await stored() ?? '{}');
+  expect(newState.findings).toEqual(oldState.findings);
+  expect(newState.sprint).toEqual(oldState.sprint);
+  expect(newState.comparisonIds).toEqual(chosen);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  expect(await stored()).toEqual(before);
+});

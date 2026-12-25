@@ -2142,6 +2142,25 @@ button:disabled {
   border: 1px solid #3d5366;
   border-radius: 6px;
 }
+.tc-comparison-options {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.tc-comparison-options legend {
+  font-weight: 600;
+}
+.outpost-form-dialog .tc-comparison-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.outpost-form-dialog .tc-comparison-options input[type='checkbox'] {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
 .outpost-form-dialog textarea {
   min-height: 90px;
   resize: vertical;

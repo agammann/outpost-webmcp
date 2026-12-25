@@ -191,6 +191,8 @@ export function OutpostApp() {
   );
   const [search, setSearch] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
+  const [comparisonDraft, setComparisonDraft] = useState<string[] | null>(null);
+  const comparisonTrigger = useRef<HTMLButtonElement>(null);
   const [sprintCapacity, setSprintCapacity] = useState(5);
   const [practiceReview, setPracticeReview] = useState<{
     id: string;
@@ -636,20 +638,13 @@ export function OutpostApp() {
             variant="outline"
             size="sm"
             disabled={workspace.findings.length < 2}
-            onClick={() => {
-              const raw = prompt(
-                'Enter two to six finding IDs, separated by commas',
-                sortedFindings
-                  .slice(0, 2)
-                  .map((f) => f.id)
-                  .join(', '),
-              );
-              if (raw !== null)
-                ui.compareFindings(
-                  raw.split(',').map((id) => id.trim()),
-                  'human',
-                );
-            }}
+            ref={comparisonTrigger}
+            aria-haspopup="dialog"
+            onClick={() => setComparisonDraft(
+              comparison.length >= 2
+                ? comparison.map((finding) => finding.id)
+                : sortedFindings.slice(0, 2).map((finding) => finding.id),
+            )}
           >
             <GitCompareArrows />
             Compare findings
@@ -1706,6 +1701,53 @@ export function OutpostApp() {
               </section>
             </div>
           </div>
+        </Modal>
+      )}
+      {comparisonDraft !== null && (
+        <Modal title="Compare findings" onClose={() => {
+          setComparisonDraft(null);
+          requestAnimationFrame(() => comparisonTrigger.current?.focus());
+        }}>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (comparisonDraft.length < 2 || comparisonDraft.length > 6) return;
+            if (ui.compareFindings(comparisonDraft, 'human')) {
+              setComparisonDraft(null);
+              requestAnimationFrame(() => comparisonTrigger.current?.focus());
+            }
+          }}>
+            {error && <p role="alert">{error}</p>}
+            <fieldset className="tc-comparison-options">
+              <legend>Choose two to six findings</legend>
+              <output>{comparisonDraft.length} of 6 selected</output>
+              {sortedFindings.map((finding) => {
+                const checked = comparisonDraft.includes(finding.id);
+                return (
+                  <label key={finding.id}>
+                    <input type="checkbox" checked={checked}
+                      disabled={!checked && comparisonDraft.length >= 6}
+                      onChange={(event) => {
+                        const selected = event.currentTarget.checked;
+                        setComparisonDraft((draft) => draft === null ? null :
+                          selected
+                            ? [...draft, finding.id]
+                            : draft.filter((id) => id !== finding.id)
+                        );
+                      }}
+                    />
+                    <span>{finding.id}: {finding.title}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+            <div className="tc-heading-actions">
+              <Button type="button" variant="outline" onClick={() => {
+                setComparisonDraft(null);
+                requestAnimationFrame(() => comparisonTrigger.current?.focus());
+              }}>Cancel</Button>
+              <Button type="submit" disabled={!hydrated || comparisonDraft.length < 2 || comparisonDraft.length > 6}>Compare selected findings</Button>
+            </div>
+          </form>
         </Modal>
       )}
       {editingFinding && (
