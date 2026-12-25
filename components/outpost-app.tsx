@@ -1283,8 +1283,8 @@ export function OutpostApp() {
               </div>
               {hasFindings && (
                 <small id="score-description" className="tc-risk-note">
-                  This score reflects supplied findings and recorded decisions.
-                  It does not assess a live system.
+                  Higher means more recorded unresolved exposure; lower means less. Resolved findings count as zero.
+                  This score reflects supplied findings and recorded decisions, not a live system.
                 </small>
               )}
               <Button
@@ -1305,7 +1305,7 @@ export function OutpostApp() {
             </div>
           )}
           <div className="tc-content-live">
-            {error && (
+            {error && !selectedFinding && (
               <div className="outpost-error" role="alert">
                 {error}
                 <button onClick={() => window.location.reload()}>Reload</button>
@@ -1442,6 +1442,7 @@ export function OutpostApp() {
               </p>
             </header>
             <div className="tc-detail-scroll">
+              {error && <div className="outpost-error" role="alert">{error}<button onClick={() => setError('')}>Dismiss</button>{!hydrated && <span>Close the finding to access recovery actions.</span>}</div>}
               <section className="tc-detail-summary">
                 <p>{selectedFinding.description}</p>
                 <dl>

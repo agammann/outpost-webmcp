@@ -107,6 +107,7 @@ test('empty reviews lead with a fictional example and stay unrated until populat
     await expect(page.getByRole('heading', { name: 'Atlas example review' }))
       .toBeVisible();
     await expect(score).toHaveText(/Triage score\s*[1-9]\d*\/100$/);
+    await expect(score).toHaveAccessibleDescription(/Higher means more recorded unresolved exposure; lower means less/);
     await expect(page.getByText('18 findings', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(score).toHaveText(unrated);
@@ -406,6 +407,7 @@ test('manual editing and explicit sprint scope respect capacity and support undo
   await page
     .getByRole('button', { name: 'Add to sprint', exact: true })
     .click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('exceeding the 1-day capacity');
   await page.getByRole('button', { name: 'Close dialog' }).click();
   await expect(page.getByRole('alert')).toContainText(
     'exceeding the 1-day capacity',
