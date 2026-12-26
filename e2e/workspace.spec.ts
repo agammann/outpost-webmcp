@@ -152,15 +152,58 @@ test('personal finding → note → sprint → resolve → backup → restore', 
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
   await add(page);
-  await page
-    .getByRole('button', { name: 'Open F-101: Review backup retention' })
-    .click();
-  await page.getByLabel('Analyst note').fill('Owner will review on Monday.');
-  await page.getByRole('button', { name: 'Add note', exact: true }).click();
-  await expect(
-    page.getByText('Owner will review on Monday.', { exact: true }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Close dialog' }).click();
+  const finding = page.getByRole('button', {
+    name: 'Open F-101: Review backup retention',
+  });
+  const dialog = page.getByRole('dialog');
+  const close = dialog.getByRole('button', { name: 'Close dialog' });
+  const firstNote = 'Owner will review on Monday.';
+  const secondNote = 'Follow up on Tuesday.';
+  const addNote = async (text: string) => {
+    await dialog.getByLabel('Analyst note').fill(text);
+    await dialog.getByRole('button', { name: 'Add note', exact: true }).click();
+    await expect(dialog.getByText(text, { exact: true })).toBeVisible();
+  };
+  const reloadClosed = async () => {
+    await page.reload();
+    await expect(finding).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  };
+
+  const storedSelection = () =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem('outpost-workspace-v1')!).workspace.selectedFindingId,
+    );
+
+  await finding.click();
+  await addNote(firstNote);
+  await close.click();
+  await reloadClosed();
+  expect(await storedSelection()).toBeNull();
+  await finding.click();
+  await expect(dialog.getByText(firstNote, { exact: true })).toBeVisible();
+  await close.click();
+
+  // Older v1 workspaces could contain the selection from an in-dialog edit.
+  await page.evaluate(() => {
+    const key = 'outpost-workspace-v1';
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.workspace.selectedFindingId = 'F-101';
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await reloadClosed();
+  await finding.click();
+  await expect(dialog.getByText(firstNote, { exact: true })).toBeVisible();
+  await addNote(secondNote);
+  expect(await storedSelection()).toBeNull();
+  await close.click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await storedSelection()).toBeNull();
+  await finding.click();
+  await expect(dialog.getByText(firstNote, { exact: true })).toBeVisible();
+  await expect(dialog.getByText(secondNote, { exact: true })).toHaveCount(0);
+  await close.click();
   await navigate(page, 'Remediation Sprint');
   await page.getByRole('button', { name: 'Create suggested sprint' }).click();
   await expect(page.getByText('1 / 5 days', { exact: true })).toBeVisible();
