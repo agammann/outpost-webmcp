@@ -190,6 +190,7 @@ export function OutpostApp() {
     'all',
   );
   const [search, setSearch] = useState('');
+  const [openFindingId, setOpenFindingId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [comparisonDraft, setComparisonDraft] = useState<string[] | null>(null);
   const comparisonTrigger = useRef<HTMLButtonElement>(null);
@@ -222,7 +223,8 @@ export function OutpostApp() {
       if (!readyRef.current || !storeRef.current)
         throw new Error('Workspace is not ready. Reload before editing.');
       const current = workspaceRef.current;
-      const next = change(current);
+      // A v1 backup can carry a past selection. Keep it out of saves and Undo.
+      const next = { ...change(current), selectedFindingId: null };
       storeRef.current.save(next);
       setError('');
       undoRef.current = [...undoRef.current.slice(-19), current];
@@ -237,7 +239,7 @@ export function OutpostApp() {
       const store = new WorkspaceStore(localStorage);
       storeRef.current = store;
       // oxlint-disable-next-line react/set-state-in-effect -- Read browser storage after hydration.
-      syncState(store.load());
+      syncState({ ...store.load(), selectedFindingId: null });
       readyRef.current = true;
       setHydrated(true);
     } catch (cause) {
@@ -404,10 +406,8 @@ export function OutpostApp() {
     [workspace.findings],
   );
   const hasFindings = summary.total > 0;
-  const selectedFinding = workspace.selectedFindingId
-    ? (workspace.findings.find(
-        (finding) => finding.id === workspace.selectedFindingId,
-      ) ?? null)
+  const selectedFinding = openFindingId
+    ? workspace.findings.find((finding) => finding.id === openFindingId)
     : null;
   const sortedFindings = useMemo(
     () =>
@@ -433,7 +433,7 @@ export function OutpostApp() {
     .map((id) => workspace.findings.find((finding) => finding.id === id))
     .filter(Boolean) as Finding[];
   const selectFinding = (id: string | null) => {
-    syncState({ ...workspaceRef.current, selectedFindingId: id });
+    setOpenFindingId(id);
     setNoteDraft('');
   };
 
