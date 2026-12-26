@@ -185,6 +185,8 @@ export function OutpostApp() {
   const readyRef = useRef(false);
   const [view, setView] = useState<View>('dashboard');
   const [mobileNav, setMobileNav] = useState(false);
+  const navOpener = useRef<HTMLButtonElement>(null);
+  const navClose = useRef<HTMLButtonElement>(null);
   const [severityFilter, setSeverityFilter] = useState<Severity | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<FindingStatus | 'all'>(
     'all',
@@ -207,6 +209,24 @@ export function OutpostApp() {
   const workspaceRef = useRef(workspace);
   const undoRef = useRef<WorkspaceState[]>([]);
   const savedSprintCapacity = workspace.sprint?.capacityDays ?? 5;
+
+  useEffect(() => {
+    if (!mobileNav) return;
+    const opener = navOpener.current;
+    navClose.current?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        setMobileNav(false);
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      opener?.focus();
+    };
+  }, [mobileNav]);
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Keep the editable capacity in sync with the saved sprint.
@@ -458,6 +478,11 @@ export function OutpostApp() {
     { id: 'activity', label: 'Activity', icon: Activity },
     { id: 'webmcp', label: 'About WebMCP', icon: Braces },
   ];
+
+  function navigateTo(page: View) {
+    setView(page);
+    setMobileNav(false);
+  }
 
   const renderBoard = () => {
     const groups = [
@@ -1183,7 +1208,10 @@ export function OutpostApp() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="tc-shell-live">
-        <aside className={`tc-sidebar ${mobileNav ? 'mobile-open' : ''}`}>
+        <aside
+          id="primary-sidebar"
+          className={`tc-sidebar ${mobileNav ? 'mobile-open' : ''}`}
+        >
           <div className="tc-brand">
             <span className="tc-logo">
               <ShieldCheck />
@@ -1193,6 +1221,7 @@ export function OutpostApp() {
               <small>Security triage</small>
             </div>
             <Button
+              ref={navClose}
               aria-label="Close navigation"
               className="tc-mobile-close"
               variant="ghost"
@@ -1207,10 +1236,7 @@ export function OutpostApp() {
               <button
                 key={item.id}
                 className={view === item.id ? 'active' : ''}
-                onClick={() => {
-                  setView(item.id);
-                  setMobileNav(false);
-                }}
+                onClick={() => navigateTo(item.id)}
               >
                 <item.icon />
                 {item.label}
@@ -1234,7 +1260,7 @@ export function OutpostApp() {
                 ? `${webmcp.count} structured tools share the state you see here.`
                 : 'The workspace still works fully without browser tool support.'}
             </p>
-            <button onClick={() => setView('webmcp')}>
+            <button onClick={() => navigateTo('webmcp')}>
               See how it works →
             </button>
           </div>
@@ -1242,11 +1268,14 @@ export function OutpostApp() {
         <section className="tc-workspace-live">
           <header className="tc-topbar">
             <Button
+              ref={navOpener}
               aria-label="Open navigation"
+              aria-expanded={mobileNav}
+              aria-controls="primary-sidebar"
               className="tc-mobile-menu"
               variant="ghost"
               size="icon"
-              onClick={() => setMobileNav(true)}
+              onClick={() => setMobileNav(!mobileNav)}
             >
               <Menu />
             </Button>
