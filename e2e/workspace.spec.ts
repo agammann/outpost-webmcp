@@ -393,6 +393,62 @@ test('page-side WebMCP persists changes, preserves locks, and refuses personal r
   expect(result.finding.notes[0].authorType).toBe('agent');
   expect(result.finding.status).toBe('scheduled');
 });
+
+for (const width of [320, 768]) {
+  test(`mobile keyboard navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const opener = page.getByRole('button', { name: 'Open navigation' });
+    const close = page.getByRole('button', { name: 'Close navigation' });
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+
+    async function openMenu() {
+      await expect(opener).toBeFocused();
+      await expect(opener).toHaveAttribute('aria-expanded', 'false');
+      await expect(nav).toHaveCount(0);
+      await page.keyboard.press('Enter');
+      await expect(opener).toHaveAttribute('aria-expanded', 'true');
+      await expect(close).toBeFocused();
+      await expect(close).toBeInViewport();
+    }
+
+    await page.keyboard.press('Tab');
+    await openMenu();
+    await expect(opener).toHaveAttribute('aria-controls', 'primary-sidebar');
+    await expect(page.locator('#primary-sidebar')).toHaveCSS(
+      'transition-duration',
+      '0s',
+    );
+    await page.keyboard.press('Tab');
+    await expect(nav.getByRole('button', { name: 'Dashboard' })).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    await openMenu();
+    await page.keyboard.press('Enter');
+
+    await openMenu();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Search findings')).toBeVisible();
+    await expect(opener).toBeFocused();
+    await expect(opener).toHaveAttribute('aria-expanded', 'false');
+  });
+}
+
+test('desktop keyboard navigation stays in the sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('button', { name: 'Dashboard' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Search findings')).toBeVisible();
+  await expect(nav.getByRole('button', { name: /^Findings/ })).toBeFocused();
+});
+
 test('desktop and mobile workflows render without page overflow', async ({
   page,
 }) => {
