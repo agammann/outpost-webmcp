@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.11
+
+- Compare sprints in the guided review and keep keyboard focus on visible controls on mobile.
+
 ## 1.1.10
 
 - Moving a finding before another now keeps the intervening findings in their original order.
